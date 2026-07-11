@@ -13,6 +13,7 @@ use App\Http\Controllers\TicketCommentController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketPriorityController;
 use App\Http\Controllers\TicketStatusController;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -21,6 +22,24 @@ Route::get('/', function () {
         ? redirect()->route('dashboard')
         : redirect()->route('login');
 })->name('home');
+
+/*
+ | One-time deployment setup route (CLI-free hosting without Scheduled Tasks).
+ | Runs migrations + the production seed when visited with the correct token.
+ | Guarded by SETUP_TOKEN in .env. REMOVE this route (and the env var) after use.
+ */
+Route::get('/__setup/{token}', function (string $token) {
+    $expected = (string) env('SETUP_TOKEN');
+    abort_if($expected === '' || ! hash_equals($expected, $token), 403, 'Forbidden');
+
+    Artisan::call('migrate', ['--force' => true]);
+    $out = Artisan::output();
+
+    Artisan::call('db:seed', ['--class' => 'ProductionSeeder', '--force' => true]);
+    $out .= Artisan::output();
+
+    return response('<pre>'.e($out)."\n\nDONE. Now remove the SETUP_TOKEN and this route.</pre>");
+});
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
