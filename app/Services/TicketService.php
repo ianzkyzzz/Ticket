@@ -14,6 +14,7 @@ use App\Notifications\TechnicianChangedNotification;
 use App\Notifications\TicketAssignedNotification;
 use App\Notifications\TicketClosedNotification;
 use App\Notifications\TicketCreatedNotification;
+use App\Notifications\TicketDeclinedNotification;
 use App\Notifications\TicketResolvedNotification;
 use Illuminate\Support\Facades\Notification;
 
@@ -189,5 +190,32 @@ class TicketService
     public function close(Ticket $ticket, User $actor): Ticket
     {
         return $this->changeStatus($ticket, $actor, TicketStatus::Closed);
+    }
+
+    /**
+     * Decline (reject) a ticket with a required reason. Admin-only — sets the ticket
+     * to Cancelled, stores the reason, logs the action, and notifies the employee.
+     */
+    public function decline(Ticket $ticket, User $actor, string $reason): Ticket
+    {
+        $ticket->status = TicketStatus::Cancelled;
+        $ticket->decline_reason = $reason;
+        $ticket->closed_at = now();
+        $ticket->save();
+
+        $this->activityLog->log(
+            $ticket,
+            $actor,
+            ActivityAction::Declined,
+            "Ticket {$ticket->ticket_number} declined by {$actor->name}. Reason: {$reason}",
+            'status',
+            null,
+            TicketStatus::Cancelled->label(),
+        );
+
+        $recipients = collect([$ticket->employee, $ticket->mainTechnician, ...$ticket->assistingTechnicians])->filter();
+        Notification::send($recipients, new TicketDeclinedNotification($ticket, $reason));
+
+        return $ticket->fresh();
     }
 }

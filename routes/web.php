@@ -39,6 +39,7 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('tickets/{ticket}/assign', [TicketAssignmentController::class, 'update'])->name('tickets.assign');
     Route::patch('tickets/{ticket}/status', [TicketStatusController::class, 'update'])->name('tickets.status');
     Route::patch('tickets/{ticket}/reopen', [TicketStatusController::class, 'reopen'])->name('tickets.reopen');
+    Route::patch('tickets/{ticket}/decline', [TicketStatusController::class, 'decline'])->name('tickets.decline');
     Route::patch('tickets/{ticket}/priority', [TicketPriorityController::class, 'update'])->name('tickets.priority');
 
     Route::post('tickets/{ticket}/comments', [TicketCommentController::class, 'store'])->name('tickets.comments.store');

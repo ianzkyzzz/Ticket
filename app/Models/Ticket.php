@@ -30,6 +30,7 @@ class Ticket extends Model
         'status',
         'due_date',
         'closed_at',
+        'decline_reason',
     ];
 
     protected function casts(): array

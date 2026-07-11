@@ -1,0 +1,1 @@
+import{j as o}from"./app-BFVMgs90.js";import{B as s}from"./priority-badge-0hNJ3WFF.js";import{c as e}from"./utils-jAU0Cazi.js";import{s as m}from"./ticket-meta-Byzgqy5g.js";function u({status:r,className:a}){const t=m[r];return o.jsx(s,{variant:"outline",className:e("border-transparent font-medium",t.color,a),children:t.label})}export{u as S};

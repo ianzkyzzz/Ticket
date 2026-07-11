@@ -12,6 +12,7 @@ enum ActivityAction: string
     case CommentAdded = 'comment_added';
     case AttachmentUploaded = 'attachment_uploaded';
     case Closed = 'closed';
+    case Declined = 'declined';
 
     public function label(): string
     {
@@ -24,6 +25,7 @@ enum ActivityAction: string
             self::CommentAdded => 'Comment Added',
             self::AttachmentUploaded => 'Attachment Uploaded',
             self::Closed => 'Ticket Closed',
+            self::Declined => 'Ticket Declined',
         };
     }
 }

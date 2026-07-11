@@ -96,6 +96,15 @@ class TicketPolicy
     }
 
     /**
+     * Determine whether the user can decline/reject a ticket with a reason.
+     * Admin only, and only while the ticket is still active (not already closed).
+     */
+    public function decline(User $user, Ticket $ticket): bool
+    {
+        return $user->role === Role::Admin && ! $ticket->status->isClosed();
+    }
+
+    /**
      * Determine whether the user can delete the model.
      */
     public function delete(User $user, Ticket $ticket): bool

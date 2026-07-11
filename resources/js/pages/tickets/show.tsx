@@ -7,11 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { priorityMeta, priorityOptions, statusMeta, statusOptions } from '@/lib/ticket-meta';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Ticket } from '@/types/ticket';
 import { Head, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 
 interface Option {
@@ -27,6 +29,11 @@ export default function ShowTicket({ ticket, technicians, admins }: { ticket: Ti
     const canChangeStatus = isAdmin || isMainTechnician || isAssistingTechnician;
     const isOwner = ticket.employee?.id === auth.user.id;
     const canReopen = isOwner && ticket.status === 'resolved';
+    const isClosedStatus = ['resolved', 'closed', 'cancelled'].includes(ticket.status);
+    const canDecline = isAdmin && !isClosedStatus;
+
+    const [declineOpen, setDeclineOpen] = useState(false);
+    const [declineReason, setDeclineReason] = useState('');
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Tickets', href: '/tickets' },
@@ -46,6 +53,25 @@ export default function ShowTicket({ ticket, technicians, admins }: { ticket: Ti
             route('tickets.reopen', ticket.id),
             {},
             { preserveScroll: true, onSuccess: () => toast.success('Ticket reopened') },
+        );
+    };
+
+    const declineTicket = () => {
+        if (declineReason.trim().length < 3) {
+            toast.error('Please provide a reason (at least 3 characters).');
+            return;
+        }
+        router.patch(
+            route('tickets.decline', ticket.id),
+            { reason: declineReason },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    toast.success('Ticket declined');
+                    setDeclineOpen(false);
+                    setDeclineReason('');
+                },
+            },
         );
     };
 
@@ -80,6 +106,17 @@ export default function ShowTicket({ ticket, technicians, admins }: { ticket: Ti
                             <p className="whitespace-pre-wrap text-sm">{ticket.description}</p>
                         </CardContent>
                     </Card>
+
+                    {ticket.status === 'cancelled' && ticket.decline_reason && (
+                        <Card className="border-destructive/50 bg-destructive/5">
+                            <CardHeader>
+                                <CardTitle className="text-base text-destructive">Ticket Declined</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="whitespace-pre-wrap text-sm">{ticket.decline_reason}</p>
+                            </CardContent>
+                        </Card>
+                    )}
 
                     <Card>
                         <CardHeader>
@@ -207,6 +244,50 @@ export default function ShowTicket({ ticket, technicians, admins }: { ticket: Ti
                                         ))}
                                     </SelectContent>
                                 </Select>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {canDecline && (
+                        <Card className="border-destructive/40">
+                            <CardHeader>
+                                <CardTitle className="text-base">Decline Ticket</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-3">
+                                {!declineOpen ? (
+                                    <>
+                                        <p className="text-sm text-muted-foreground">
+                                            Reject this ticket if it's invalid, a duplicate, or out of scope. A reason is required and the requester will be notified.
+                                        </p>
+                                        <Button variant="destructive" className="w-full" onClick={() => setDeclineOpen(true)}>
+                                            Decline ticket
+                                        </Button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Textarea
+                                            placeholder="Reason for declining (required)…"
+                                            value={declineReason}
+                                            onChange={(e) => setDeclineReason(e.target.value)}
+                                            rows={4}
+                                            autoFocus
+                                        />
+                                        <div className="flex gap-2">
+                                            <Button variant="destructive" className="flex-1" onClick={declineTicket}>
+                                                Confirm decline
+                                            </Button>
+                                            <Button
+                                                variant="outline"
+                                                onClick={() => {
+                                                    setDeclineOpen(false);
+                                                    setDeclineReason('');
+                                                }}
+                                            >
+                                                Cancel
+                                            </Button>
+                                        </div>
+                                    </>
+                                )}
                             </CardContent>
                         </Card>
                     )}

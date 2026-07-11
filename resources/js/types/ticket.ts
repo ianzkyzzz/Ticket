@@ -67,6 +67,7 @@ export interface Ticket {
     status: TicketStatus;
     due_date: string | null;
     closed_at: string | null;
+    decline_reason: string | null;
     created_at: string;
     updated_at: string;
     category?: Category;

@@ -40,7 +40,14 @@
       "mcp__claude-in-chrome__navigate",
       "mcp__claude-in-chrome__tabs_context_mcp",
       "Bash(ipconfig)",
-      "Bash(git --version)"
+      "Bash(git --version)",
+      "Bash(git config *)",
+      "Bash(git commit -q -m 'Initial commit: LPDHI Ticket Management System *)",
+      "Bash(git add *)",
+      "Bash(git commit -q -m 'Add Plesk Git deployment guide *)",
+      "Bash(npm run *)",
+      "Bash(composer --version)",
+      "Bash(composer install *)"
     ]
   }
 }

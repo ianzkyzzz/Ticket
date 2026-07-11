@@ -25,6 +25,7 @@ return new class extends Migration
             $table->string('status')->default('open');
             $table->dateTime('due_date')->nullable();
             $table->dateTime('closed_at')->nullable();
+            $table->text('decline_reason')->nullable();
             $table->timestamps();
             $table->softDeletes();
 
